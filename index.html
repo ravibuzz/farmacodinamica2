@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Interativo de Farmacodinâmica</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .explanation {
+            transition: all 0.3s ease-in-out;
+        }
+        .correct-answer {
+            background-color: #D1FAE5; /* green-100 */
+            border-left: 4px solid #10B981; /* green-500 */
+        }
+        .incorrect-answer {
+            background-color: #FEE2E2; /* red-100 */
+            border-left: 4px solid #EF4444; /* red-500 */
+        }
+        .user-choice-correct {
+             background-color: #A7F3D0; /* green-200 */
+             border: 2px solid #10B981; /* green-500 */
+        }
+        .user-choice-incorrect {
+            background-color: #FECACA; /* red-200 */
+            border: 2px solid #EF4444; /* red-500 */
+        }
+        .option-button:disabled {
+            cursor: not-allowed;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <div class="container mx-auto p-4 md:p-8 max-w-4xl">
+        <header class="text-center mb-8">
+            <h1 class="text-3xl md:text-4xl font-bold text-gray-900">Quiz Interativo de Farmacodinâmica</h1>
+            <p class="text-md text-gray-600 mt-2">Teste seus conhecimentos em nível superior. Selecione uma resposta para ver a correção e o comentário de todas as alternativas.</p>
+        </header>
+
+        <main id="quiz-container" class="space-y-12">
+            <!-- As questões serão inseridas aqui pelo JavaScript -->
+        </main>
+        
+        <footer id="results-container" class="mt-12 text-center p-6 bg-white rounded-lg shadow-md hidden">
+            <h2 class="text-2xl font-bold mb-4">Quiz Finalizado!</h2>
+            <p id="score" class="text-xl text-gray-700"></p>
+            <button onclick="restartQuiz()" class="mt-6 bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition-colors">
+                Reiniciar Quiz
+            </button>
+        </footer>
+
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                blockTitle: "Bloco 1: Índice Terapêutico, Janela Terapêutica e Segurança de Fármacos",
+                questions: [
+                    {
+                        questionText: "Um novo fármaco anti-hipertensivo, o 'Vasodilax,' foi testado em um ensaio clínico. A concentração efetiva que produziu a redução desejada da pressão arterial em 50% dos pacientes (CE50) foi de 10 mg/L. No entanto, a concentração que causou bradicardia severa (efeito tóxico) em 50% da população (CT50) foi de 30 mg/L. Um segundo fármaco, o 'Pressuril,' para a mesma condição, apresentou uma CE50 de 20 mg/L e uma CT50 de 200 mg/L. Com base nesses dados, qual das seguintes afirmações é a mais correta do ponto de vista clínico-farmacológico?",
+                        answers: [
+                            { text: "O Vasodilax é mais seguro que o Pressuril, pois é mais potente, exigindo uma dose menor para o efeito terapêutico.", explanation: "Incorreto. A potência (indicada por uma CE50 menor) não é um indicador de segurança. Um fármaco pode ser muito potente e, ao mesmo tempo, muito tóxico, resultando em uma margem de segurança pequena." },
+                            { text: "O Pressuril possui um Índice Terapêutico (IT) de 10, enquanto o Vasodilax possui um IT de 3, indicando que o Pressuril oferece uma margem de segurança significativamente maior.", explanation: "Correto. O IT é calculado como CT50/CE50. Para o Vasodilax, IT = 30/10 = 3 (janela estreita). Para o Pressuril, IT = 200/20 = 10 (mais seguro). Um IT maior indica uma maior distância entre a dose terapêutica e a tóxica, conferindo maior segurança." },
+                            { text: "Ambos os fármacos são igualmente seguros, pois a relação entre dose tóxica e efetiva é uma medida relativa que não se aplica clinicamente.", explanation: "Incorreto. O Índice Terapêutico é uma medida crucial na farmacologia clínica para avaliar a segurança de um fármaco. Valores de IT são fundamentais para guiar a terapia e a necessidade de monitoramento." },
+                            { text: "O Vasodilax é preferível clinicamente, pois sua janela terapêutica estreita (IT < 4) permite um controle mais fino e preciso da dose para evitar toxicidade.", explanation: "Incorreto. Uma janela terapêutica estreita não é uma vantagem, mas sim um fator de risco. Ela indica que a dose terapêutica está muito próxima da dose tóxica, exigindo monitoramento rigoroso e tornando o fármaco mais perigoso." }
+                        ],
+                        correctIndex: 1
+                    },
+                    {
+                        questionText: "A digoxina é um fármaco classicamente conhecido por sua estreita janela terapêutica, que vai de 0,8 a 2,0 ng/mL. Um paciente idoso, com função renal diminuída e baixa massa muscular, está em tratamento com digoxina. Seus exames de sangue revelam um nível sérico de 2,5 ng/mL. Qual das seguintes conclusões e condutas é a mais apropriada?",
+                        answers: [
+                            { text: "O paciente está dentro da faixa subterapêutica e provavelmente não apresenta o efeito desejado; a dose deve ser aumentada.", explanation: "Incorreto. O nível de 2,5 ng/mL está acima do limite superior da janela terapêutica (2,0 ng/mL), colocando o paciente em uma faixa de concentração tóxica, não subterapêutica." },
+                            { text: "O nível sérico está acima da janela terapêutica, colocando o paciente em alto risco de toxicidade, como arritmias, sendo a condição agravada por suas comorbidades.", explanation: "Correto. O nível sérico está claramente na faixa tóxica. Pacientes idosos com função renal diminuída têm maior dificuldade em excretar a digoxina, o que aumenta o risco de acúmulo e toxicidade. Arritmias são um dos efeitos tóxicos mais graves da digoxina." },
+                            { text: "O paciente está seguro, pois o índice terapêutico da digoxina de 1,8 garante que a toxicidade só ocorreria em níveis muito superiores.", explanation: "Incorreto. Um índice terapêutico de 1,8 é extremamente baixo e indica um alto risco. O fato de o nível sérico já ter ultrapassado a janela terapêutica confirma que o paciente está em risco iminente, não seguro." },
+                            { text: "A diminuição da função renal no idoso aumenta a excreção do fármaco, tornando a concentração de 2,5 ng/mL clinicamente ineficaz e segura.", explanation: "Incorreto. A diminuição da função renal REDUZ (não aumenta) a excreção do fármaco, levando ao seu acúmulo e a um maior risco de toxicidade. A concentração de 2,5 ng/mL é tóxica, não ineficaz." }
+                        ],
+                        correctIndex: 1
+                    },
+                     {
+                        questionText: "Analisando o gráfico de curva dose-resposta que demonstra os efeitos de hipnose e morte de um anestésico, observa-se que a DE50 para hipnose é 100 µg/kg e a DT50 (considerando a morte como efeito tóxico letal, DL50) é 400 µg/kg. Qual é a principal implicação clínica derivada do Índice Terapêutico calculado para esta substância?",
+                        answers: [
+                            { text: "O IT é 0,25, indicando que o fármaco é extremamente seguro, pois a dose tóxica é muito menor que a terapêutica.", explanation: "Incorreto. O cálculo do IT está invertido (DE50/DT50). A fórmula correta é DT50/DE50. Um IT menor que 1 indicaria que o fármaco é tóxico em doses menores que as terapêuticas, sendo extremamente perigoso." },
+                            { text: "O IT é 4 (IT=DT50/DE50), o que classifica o fármaco como tendo uma janela terapêutica estreita, exigindo monitoramento rigoroso para evitar efeitos letais.", explanation: "Correto. O cálculo é 400/100 = 4. Um IT ≤ 4 é considerado estreito. Isso significa que a dose que pode ser letal está apenas 4 vezes acima da dose que produz o efeito terapêutico, o que exige grande cautela e monitoramento na administração." },
+                            { text: "O fármaco não possui janela terapêutica, pois as curvas de efeito terapêutico e tóxico se sobrepõem em todas as doses.", explanation: "Incorreto. O gráfico mostra duas curvas distintas, indicando que existe uma faixa de doses onde o efeito terapêutico ocorre sem toxicidade letal. A janela terapêutica existe, mas é estreita." },
+                            { text: "O IT é 4, o que é considerado moderado e seguro para uso em qualquer população de pacientes sem necessidade de monitoramento.", explanation: "Incorreto. Um IT de 4 não é considerado moderado (geralmente 4-10) nem seguro para uso indiscriminado. Pelo contrário, ele sinaliza a necessidade de monitoramento clínico e/ou laboratorial." }
+                        ],
+                        correctIndex: 1
+                    }
+                ]
+            },
+            {
+                blockTitle: "Bloco 2: Estereoquímica e Atividade Farmacológica",
+                questions: [
+                    {
+                        questionText: "O caso da talidomida é um exemplo paradigmático da importância da estereoquímica na farmacologia. A mistura racêmica foi administrada a gestantes, resultando em efeitos sedativos e graves malformações fetais. Qual conceito farmacodinâmico fundamental é ilustrado por este caso?",
+                        answers: [
+                            { text: "A potência de um fármaco é sempre determinada pela sua forma dextrogira (+).", explanation: "Incorreto. Não existe uma regra de que a forma dextrogira (+) ou levogira (-) seja sempre a mais ativa. A atividade depende da interação específica do enantiômero com o alvo biológico quiral." },
+                            { text: "Enantiômeros, apesar de serem imagens especulares não sobreponíveis, sempre possuem a mesma atividade biológica, e a toxicidade da talidomida foi um evento idiossincrático.", explanation: "Incorreto. Esta afirmação contradiz o princípio fundamental ilustrado pelo caso. Enantiômeros frequentemente possuem atividades biológicas muito diferentes, pois os receptores e enzimas do corpo são quirais e os distinguem." },
+                            { text: "Sistemas biológicos, como enzimas e receptores, são quirais e podem interagir de forma diferente com cada enantiômero, resultando em um sendo terapêutico (R-talidomida) e o outro tóxico (S-talidomida).", explanation: "Correto. Esta é a essência da estereosseletividade na farmacologia. O 'encaixe' tridimensional entre o fármaco e seu alvo é altamente específico. No caso da talidomida, o enantiômero R produzia o efeito sedativo, enquanto o enantiômero S era responsável pelo trágico efeito teratogênico." },
+                            { text: "A lipossolubilidade é o único fator que determina a atividade de um fármaco, e a quiralidade da talidomida não teve impacto em seu mecanismo de ação.", explanation: "Incorreto. Embora a lipossolubilidade seja importante para a farmacocinética (absorção, distribuição), a atividade farmacodinâmica no receptor é determinada pela estrutura tridimensional (estereoquímica) do fármaco." }
+                        ],
+                        correctIndex: 2
+                    }
+                ]
+            },
+            // Add other blocks in the same format
+            {
+                blockTitle: "Bloco 3: Teorias de Ocupação, Afinidade, Eficácia e Atividade Intrínseca",
+                questions: [
+                    {
+                        questionText: "A Teoria da Ocupação de Clark (1920) postulava que o efeito de um fármaco era diretamente proporcional à fração de receptores ocupados. No entanto, esta teoria não explicava por que alguns fármacos, mesmo ocupando 100% dos receptores, não produziam um efeito máximo. Como a teoria de Ariëns (1954) refinou e resolveu essa limitação?",
+                        answers: [
+                            { text: "Ariëns propôs que a ocupação do receptor era irrelevante e que apenas a concentração plasmática do fármaco determinava o efeito.", explanation: "Incorreto. A ocupação do receptor continua sendo um passo fundamental. A teoria de Ariëns não a descartou, mas a complementou." },
+                            { text: "Ariëns introduziu o conceito de que a interação fármaco-receptor envolve duas etapas distintas: a afinidade (tendência de se ligar) e a eficácia ou atividade intrínseca (capacidade de ativar o receptor após a ligação).", explanation: "Correto. Esta foi a grande contribuição de Ariëns. Ele separou a 'ligação' (afinidade) da 'ativação' (eficácia). Isso explica os agonistas parciais: fármacos com boa afinidade, mas baixa eficácia, que ocupam os receptores sem conseguir gerar a resposta máxima." },
+                            { text: "Ariëns demonstrou que Clark estava certo, mas que a falha em observar o efeito máximo era devida a erros experimentais na medição da ocupação dos receptores.", explanation: "Incorreto. A limitação da teoria de Clark era conceitual, não experimental. O fenômeno dos agonistas parciais é real e não podia ser explicado pelo modelo simples de ocupação." },
+                            { text: "Ariëns postulou que fármacos que não produzem efeito máximo possuem baixa lipossolubilidade, impedindo-os de chegar aos receptores, mesmo que tenham alta afinidade.", explanation: "Incorreto. A lipossolubilidade afeta a farmacocinética, mas o problema que Ariëns resolveu é de farmacodinâmica: o que acontece após a ligação do fármaco ao receptor." }
+                        ],
+                        correctIndex: 1
+                    }
+                ]
+            },
+            {
+                blockTitle: "Bloco 4: Potência vs. Eficácia",
+                questions: [
+                    {
+                        questionText: "O gráfico abaixo compara a eficácia e a potência dos opioides Morfina, Meperidina e Codeína no alívio da dor. Qual das seguintes afirmações está correta?",
+                        answers: [
+                            { text: "A Codeína é o fármaco mais potente, pois sua curva está mais à direita, mas possui a menor eficácia.", explanation: "Incorreto. Potência é indicada pela posição da curva no eixo X. Quanto mais à esquerda, mais potente. A curva da codeína está mais à direita, indicando que ela é a menos potente." },
+                            { text: "A Morfina e a Meperidina possuem a mesma eficácia máxima (Emax), mas a Morfina é significativamente mais potente, pois atinge essa eficácia em doses muito menores.", explanation: "Correto. As curvas da Morfina e da Meperidina atingem o mesmo platô (eficácia máxima). No entanto, a curva da Morfina está muito mais à esquerda, mostrando que seu EC50 é muito menor, o que a torna mais potente." },
+                            { text: "A Meperidina é mais potente que a Morfina, mas menos eficaz que a Codeína.", explanation: "Incorreto. A Morfina é mais potente que a Meperidina (curva mais à esquerda). A Meperidina é mais eficaz que a Codeína (atinge um platô mais alto)." },
+                            { text: "Todos os três fármacos possuem a mesma potência, mas eficácias diferentes, sendo a Morfina a mais eficaz.", explanation: "Incorreto. Eles possuem potências claramente diferentes, como visto pelo deslocamento de suas curvas no eixo X. Morfina e Meperidina têm eficácia similar, e ambas são mais eficazes que a Codeína." }
+                        ],
+                        correctIndex: 1,
+                        image: "https://i.imgur.com/8QWv1U5.png"
+                    }
+                ]
+            },
+             {
+                blockTitle: "Bloco 5: Agonistas, Antagonistas e Kd",
+                questions: [
+                    {
+                        questionText: "A naloxona é um antídoto utilizado em overdoses de opioides como a morfina. A naloxona se liga aos mesmos receptores opioides μ que a morfina, mas não os ativa. Quando administrada, ela reverte a depressão respiratória causada pela morfina. Na presença de uma concentração fixa de naloxona, como a curva dose-resposta da morfina é afetada?",
+                        answers: [
+                            { text: "A curva é deslocada para a esquerda (aumentando a potência da morfina) e o efeito máximo (Emax) é reduzido.", explanation: "Incorreto. Um deslocamento para a esquerda significaria um aumento da potência (efeito sinérgico), o que é o oposto do que um antídoto faz." },
+                            { text: "A curva é deslocada para a direita (diminuindo a potência aparente da morfina), mas o efeito máximo (Emax) pode ser alcançado se a dose de morfina for suficientemente aumentada, caracterizando um antagonismo competitivo.", explanation: "Correto. Esta é a definição clássica do antagonismo competitivo. O antagonista (naloxona) 'compete' com o agonista (morfina) pelo receptor. Para superar o bloqueio, é necessária uma dose maior do agonista, deslocando a curva para a direita (diminuição da potência). Como a competição é reversível, o efeito máximo ainda pode ser atingido." },
+                            { text: "A curva não se desloca, mas a eficácia máxima (Emax) da morfina é permanentemente reduzida pela metade.", explanation: "Incorreto. A redução do Emax sem deslocamento da curva não é típica do antagonismo competitivo. A redução do Emax é característica do antagonismo não competitivo." },
+                            { text: "A naloxona age como um agonista inverso, produzindo um efeito oposto à morfina e deslocando a curva para baixo (resposta negativa).", explanation: "Incorreto. A naloxona é um antagonista neutro; ela não tem atividade intrínseca (nem positiva, nem negativa). Ela simplesmente bloqueia o receptor." }
+                        ],
+                        correctIndex: 1
+                    }
+                ]
+            }
+
+        ];
+
+        let score = 0;
+        let answeredQuestions = 0;
+        const totalQuestions = quizData.reduce((acc, block) => acc + block.questions.length, 0);
+
+        const quizContainer = document.getElementById('quiz-container');
+
+        function renderQuiz() {
+            quizContainer.innerHTML = '';
+            let questionCounter = 0;
+            quizData.forEach(block => {
+                const blockDiv = document.createElement('div');
+                blockDiv.innerHTML = `<h2 class="text-2xl font-bold border-b-2 border-blue-500 pb-2 mb-6">${block.blockTitle}</h2>`;
+                
+                block.questions.forEach((q, qIndex) => {
+                    const questionDiv = document.createElement('div');
+                    questionDiv.className = 'bg-white p-6 rounded-lg shadow-md mb-6';
+                    
+                    let questionHTML = `<p class="text-lg font-medium mb-4">${questionCounter + 1}. ${q.questionText}</p>`;
+                    
+                    if (q.image) {
+                        questionHTML += `<div class="my-4 flex justify-center"><img src="${q.image}" alt="Gráfico da questão" class="rounded-lg max-w-sm w-full"></div>`;
+                    }
+                    
+                    questionHTML += `<div id="options-q${questionCounter}" class="space-y-3">`;
+                    q.answers.forEach((answer, aIndex) => {
+                        questionHTML += `
+                            <button onclick="selectAnswer(${questionCounter}, ${aIndex})" 
+                                    class="option-button w-full text-left p-3 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors border-2 border-transparent">
+                                ${String.fromCharCode(97 + aIndex)}) ${answer.text}
+                            </button>
+                            <div id="explanation-q${questionCounter}-a${aIndex}" class="explanation hidden p-3 mt-1 rounded-md text-sm"></div>
+                        `;
+                    });
+                    questionHTML += `</div>`;
+                    
+                    questionDiv.innerHTML = questionHTML;
+                    blockDiv.appendChild(questionDiv);
+                    questionCounter++;
+                });
+
+                quizContainer.appendChild(blockDiv);
+            });
+        }
+
+        function selectAnswer(qGlobalIndex, aIndex) {
+            let currentQuestionData;
+            let questionCounter = 0;
+            for (const block of quizData) {
+                if (qGlobalIndex < questionCounter + block.questions.length) {
+                    currentQuestionData = block.questions[qGlobalIndex - questionCounter];
+                    break;
+                }
+                questionCounter += block.questions.length;
+            }
+
+            const optionsContainer = document.getElementById(`options-q${qGlobalIndex}`);
+            const buttons = optionsContainer.getElementsByTagName('button');
+
+            const selectedButton = buttons[aIndex];
+
+            // Disable all buttons for this question
+            for (let btn of buttons) {
+                btn.disabled = true;
+            }
+            
+            // Check if the answer is correct
+            if (aIndex === currentQuestionData.correctIndex) {
+                score++;
+                selectedButton.classList.add('user-choice-correct');
+            } else {
+                selectedButton.classList.add('user-choice-incorrect');
+            }
+
+            // Show all explanations
+            currentQuestionData.answers.forEach((answer, i) => {
+                const explanationDiv = document.getElementById(`explanation-q${qGlobalIndex}-a${i}`);
+                explanationDiv.textContent = answer.explanation;
+                explanationDiv.classList.remove('hidden');
+
+                if (i === currentQuestionData.correctIndex) {
+                    explanationDiv.classList.add('correct-answer');
+                } else {
+                    explanationDiv.classList.add('incorrect-answer');
+                }
+            });
+            
+            answeredQuestions++;
+            if (answeredQuestions === totalQuestions) {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            const resultsContainer = document.getElementById('results-container');
+            const scoreEl = document.getElementById('score');
+            scoreEl.textContent = `Sua pontuação final é: ${score} de ${totalQuestions} questões.`;
+            resultsContainer.classList.remove('hidden');
+            resultsContainer.scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        function restartQuiz() {
+            score = 0;
+            answeredQuestions = 0;
+            document.getElementById('results-container').classList.add('hidden');
+            renderQuiz();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Initial render
+        renderQuiz();
+
+    </script>
+
+</body>
+</html>
